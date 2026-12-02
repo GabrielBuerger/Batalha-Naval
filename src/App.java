@@ -1,0 +1,151 @@
+import java.util.Random;
+import java.util.Scanner;
+
+public class App {
+// ---------------------------------------------------------- 
+    // Main loop
+    public static void main (String[] args){
+        Scanner input = new Scanner(System.in);
+        
+        boolean run = true;
+        // Tela de menu inicial
+        while (run){
+            System.out.println("-----------------------");
+            System.out.println("BATALHA NAVAL - O JOGO");
+            System.out.println("-----------------------");
+            System.out.println("1 - Iniciar jogo");
+            System.out.println("2 - Ler tutorial");
+            System.out.println("3 - Sair");
+            System.out.print(": ");
+            int select = input.nextInt();
+            switch (select) {
+                case 1:
+                    loading();
+                case 2:
+                    input.next();
+                default:
+                    System.out.println("Escolha inválida");;
+            }
+            run = false;
+        }
+    }
+// -----------------------------------------------------------
+    // Carregar partida
+    public static void loading() {
+    
+    // -----------------------------------------------------------
+    // Definição de elementos
+
+    // definir mapa
+        // Tamanho do mapa
+        int m = 8;
+    
+    // definir unidades
+        //  Tamanhos de navios / quantidade de cada unidade
+        int[] p = { // Porta-aviões
+        4, // tamanho
+        1};// unidades
+        int[] c = { // Cruzadores
+        3, // tamanho
+        2};// unidades
+        int[] d = { // Destroyers
+        2, // tamanho
+        3};// unidades
+        int[] s = { // Submarinos
+        1, // tamanho
+        4};// unidades
+        // Agrupar unidades
+        int[][] unitsList = {p,c,d,s}; //{{4, 1}, {3, 2}, {2, 3}, {1, 4}}
+
+    // -----------------------------------------------------------
+    // Gerar partida
+        // Gerar mapa
+        String[][] map = new String[m][m];
+        // Gerar navios dentro do mapa
+        for (int unitModel=0; //percorrer cada modelo de navio
+            unitModel<unitsList.length; 
+            ){ 
+            unitsList[unitModel][1]--; // decrementa unidades
+            // Enquanto houver unidades desse modelo, gerar navios
+            map = spawn(map, unitsList[unitModel]);
+            if (unitsList[unitModel][1] == 0){ // Se as unidades de dado modelo acabarem...
+                unitModel++; // Então pulamos para o próximo modelo
+            }
+        }
+    }
+// -----------------------------------------------------------  
+    // Gerar unidades no mapa, sem sobrepôr
+    public static String[][] spawn(String[][] map, int[] unit){
+        boolean generating = true;
+        Random rand = new Random();
+
+        int unitSize = unit[0]; // Tamanho do navio em geração
+        boolean position; // orientação do navio (true = vertical, false = horizontal)
+        int x,y; // Coordenadas dos navios, variáveis inicializadas
+        int mapSize = map.length; // tamanho do mapa
+    // -----------------------------------------------------------
+    // Definir posição do navio
+        while (generating){
+                     
+            // Definir orientação do navio
+            position = rand.nextBoolean();
+
+            // Definir coordenadas iniciais
+            // (com base no tamanho do próprio navio, evitando que ele ultrapasse as laterais)
+
+            x = rand.nextInt(mapSize-unitSize+1); 
+            y = rand.nextInt(mapSize-unitSize+1); 
+            
+    // -----------------------------------------------------------
+        // Conferir sobreposição de navios
+            for (int i=0; i<(unitSize);i++){
+                
+                if (position == false){ // Navio na horizontal
+                    if (map[x+i][y] != null){
+                        // Se sobrepôr um navio, gere outro valor
+                        x = rand.nextInt(mapSize-unitSize+1);
+                        y = rand.nextInt(mapSize-unitSize+1);
+                        i = 0; // Recomeçar com outras coordenadas
+                    }
+                } else if (position == true){ // Navio na vertical
+                    if (map[x][y+i] != null){
+                        x = rand.nextInt(mapSize-unitSize+1);
+                        y = rand.nextInt(mapSize-unitSize+1);
+                        i = 0; // Recomeçar com outras coordenadas
+                    }
+                }
+            }
+    // -----------------------------------------------------------
+        // Gerar navios
+            for (int i = 0; i<(unitSize); i++) {
+                if (position == false){ // Navio na horizontal
+                    map[x+i][y] = "N";
+                } else if (position == true){ // Navio na vertical
+                    map[x][y+i] = "N";
+                }
+            }
+            generating = false;   
+        }
+        return map;
+    }
+// -----------------------------------------------------------
+    // rederizar mapa com unidades
+    public static void render(String[][] map){
+        int m = map.length;
+
+        System.out.println("   1 2 3 4 5 6 7 8");
+        for (int x=0; x<m; x++){
+            System.out.print(x + " ");
+            for (int y=0; y<m; y++){
+                if (map[x][y] == null){
+                    System.out.print(" ~ ");
+                } else {
+                    System.out.printf(" %s ", map[x][y]);
+                }
+            }
+            System.out.print("\n");
+        }
+    }
+}
+// -----------------------------------------------------------
+     
