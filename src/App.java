@@ -7,6 +7,11 @@ public class App {
     public static void main (String[] args){
         Scanner input = new Scanner(System.in);
         
+        // Definir mapa
+        // Tamanho do mapa
+        int m = 8;
+        String[][] map = new String[m][m];
+
         boolean run = true;
         // Tela de menu inicial
         while (run){
@@ -20,26 +25,24 @@ public class App {
             int select = input.nextInt();
             switch (select) {
                 case 1:
-                    loading();
+                    loading(map);
+                    play(map);
                 case 2:
                     input.next();
+                case 3: 
+                    run = false;
                 default:
                     System.out.println("Escolha inválida");;
             }
-            run = false;
         }
     }
 // -----------------------------------------------------------
     // Carregar partida
-    public static void loading() {
+    public static void loading(String[][] map) {
     
     // -----------------------------------------------------------
     // Definição de elementos
 
-    // definir mapa
-        // Tamanho do mapa
-        int m = 8;
-    
     // definir unidades
         //  Tamanhos de navios / quantidade de cada unidade
         int[] p = { // Porta-aviões
@@ -59,8 +62,6 @@ public class App {
 
     // -----------------------------------------------------------
     // Gerar partida
-        // Gerar mapa
-        String[][] map = new String[m][m];
         // Gerar navios dentro do mapa
         for (int unitModel=0; //percorrer cada modelo de navio
             unitModel<unitsList.length; 
@@ -146,6 +147,25 @@ public class App {
             System.out.print("\n");
         }
     }
+    public static void play(String[][] mainMap) {
+        String[][] playerMap = new String[8][8];
+        Scanner input = new Scanner(System.in); 
+        int x,y;
+        boolean play = true;
+        while (play){
+            render(mainMap);
+            render(playerMap);
+            System.out.println("Selecione a coordenada X");
+            x = input.nextInt();
+            System.out.println("Selecione a coordenada Y");
+            y = input.nextInt();
+            if ("N".equals(mainMap[x][y])){
+                playerMap[x][y] = "A";
+            } else {
+                playerMap[x][y] = "X";
+            }
+        
+        }
+    }
 }
 // -----------------------------------------------------------
-     
