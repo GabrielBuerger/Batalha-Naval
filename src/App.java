@@ -6,44 +6,10 @@ public class App {
     // Main loop
     public static void main (String[] args){
         Scanner input = new Scanner(System.in);
-        
-        // Definir mapa
-        // Tamanho do mapa
-        int m = 8;
-        String[][] map = new String[m][m];
-
-        boolean run = true;
-        // Tela de menu inicial
-        while (run){
-            System.out.println("-----------------------");
-            System.out.println("BATALHA NAVAL - O JOGO");
-            System.out.println("-----------------------");
-            System.out.println("1 - Iniciar jogo");
-            System.out.println("2 - Ler tutorial");
-            System.out.println("3 - Sair");
-            System.out.print(": ");
-            int select = input.nextInt();
-            switch (select) {
-                case 1:
-                    loading(map);
-                    play(map);
-                case 2:
-                    input.next();
-                case 3: 
-                    run = false;
-                default:
-                    System.out.println("Escolha inválida");;
-            }
-        }
-    }
-// -----------------------------------------------------------
-    // Carregar partida
-    public static void loading(String[][] map) {
-    
     // -----------------------------------------------------------
     // Definição de elementos
 
-    // definir unidades
+        // definir unidades
         //  Tamanhos de navios / quantidade de cada unidade
         int[] p = { // Porta-aviões
         4, // tamanho
@@ -58,10 +24,52 @@ public class App {
         1, // tamanho
         4};// unidades
         // Agrupar unidades
-        int[][] unitsList = {p,c,d,s}; //{{4, 1}, {3, 2}, {2, 3}, {1, 4}}
+        int[][] unitList = {p,c,d,s}; //{{4, 1}, {3, 2}, {2, 3}, {1, 4}}
+        int totalUnits = 0;
+        for (int i=0; i<unitList.length; i++){
+            totalUnits = totalUnits + unitList[i][1];
+        }
 
-    // -----------------------------------------------------------
+        // Quantidade de ações/tiros do jogador
+        int playerActions = 30; 
+
+        // Definir mapa
+        // Tamanho do mapa
+        int m = 8;
+        String[][] map = new String[m][m];
+
+        boolean run = true;
+        // Tela de menu inicial
+        while (run){
+            System.out.println("-----------------------");
+            System.out.println("BATALHA NAVAL - O JOGO");
+            System.out.println("-----------------------");
+            System.out.println("1 - Iniciar jogo");
+            System.out.println("2 - Ler tutorial");
+            System.out.println("3 - Sair");
+            System.out.print("C: ");
+            int select = input.nextInt();
+            switch (select) {
+                case 1:
+                    loading(map, unitList);
+                    play(map, playerActions, totalUnits);
+                    break;
+                case 2:
+                    input.next();
+                    break;
+                case 3: 
+                    run = false;
+                    break;
+                default:
+                    System.out.println("Escolha inválida");
+                    break;
+            }
+        }
+    }
+// -----------------------------------------------------------
     // Gerar partida
+    public static void loading(String[][] map, int[][] unitsList) {
+    
         // Gerar navios dentro do mapa
         for (int unitModel=0; //percorrer cada modelo de navio
             unitModel<unitsList.length; 
@@ -120,9 +128,9 @@ public class App {
         // Gerar navios
             for (int i = 0; i<(unitSize); i++) {
                 if (position == false){ // Navio na horizontal
-                    map[x+i][y] = "N";
+                    map[x+i][y] = " N";
                 } else if (position == true){ // Navio na vertical
-                    map[x][y+i] = "N";
+                    map[x][y+i] = " N";
                 }
             }
             generating = false;   
@@ -134,38 +142,62 @@ public class App {
     public static void render(String[][] map){
         int m = map.length;
 
-        System.out.println("   1 2 3 4 5 6 7 8");
+        
+        System.out.println("   1  2  3  4  5  6  7  8");
         for (int x=0; x<m; x++){
-            System.out.print(x + " ");
+            System.out.print((x+1) + " ");
             for (int y=0; y<m; y++){
                 if (map[x][y] == null){
                     System.out.print(" ~ ");
                 } else {
-                    System.out.printf(" %s ", map[x][y]);
+                    System.out.printf("%s ", map[x][y]);
                 }
             }
             System.out.print("\n");
         }
+        System.out.println("-----------------------");
     }
-    public static void play(String[][] mainMap) {
+// -----------------------------------------------------------
+    // Função da gameplay do jogador
+    public static void play(String[][] mainMap, int shots, int units) {
         String[][] playerMap = new String[8][8];
         Scanner input = new Scanner(System.in); 
         int x,y;
         boolean play = true;
-        while (play){
-            render(mainMap);
+        do {
             render(playerMap);
-            System.out.println("Selecione a coordenada X");
-            x = input.nextInt();
-            System.out.println("Selecione a coordenada Y");
-            y = input.nextInt();
-            if ("N".equals(mainMap[x][y])){
-                playerMap[x][y] = "A";
-            } else {
-                playerMap[x][y] = "X";
+            System.out.printf("Disparos remanescentes: %d \n", shots);
+            System.out.printf("Alvos remanescentes: %d \n", units);
+            System.out.print("Selecione a coordenada X: ");
+            x = input.nextInt()-1;
+            System.out.print("Selecione a coordenada Y: ");
+            y = input.nextInt()-1;
+            if (y>=8||x>=8){
+                System.out.println("Posição inexistente");
+                continue;
             }
-        
-        }
+            if (" N".equals(mainMap[x][y])){
+                playerMap[x][y] = " A";
+                shots--;
+                units--;
+            } else if(" X".equals(mainMap[x][y])) {
+                continue;
+            } else {
+                playerMap[x][y] = " X";
+                shots--;
+            }
+            if (shots == 0){
+                System.out.println("-----------------------");
+                System.out.println("       GAME OVER       ");
+                System.out.println("-----------------------");
+                play=false;
+            } else if (units == 0){
+                System.out.println("-----------------------");
+                System.out.println("       VICTORY!!       ");
+                System.out.println("-----------------------");
+                play=false;
+            }
+        } while (play);
     }
 }
 // -----------------------------------------------------------
