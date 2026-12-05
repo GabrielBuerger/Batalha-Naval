@@ -50,17 +50,21 @@ public class App {
             System.out.print("C: ");
             int select = input.nextInt();
             switch (select) {
+                // Carrega mapa e inicia a partida
                 case 1:
                     loading(map, unitList);
                     play(map, playerActions, totalUnits);
                     break;
                 case 2:
-                    input.next();
+                // Tutorial
+                    System.out.println("Sargento! trago-lhe aqui os relatórios que o senhor me pediu: para afundarmos as tropas inimigas, basta inserir as coordenadas do mapa, caso acertarmos, o visor indicará a letra A, caso contrário mostrará um X; Ao afundarmos todos os navios, nossa missão estará cumprida, mas só temos 30 disparos de misseis, teremos que ser bem estratégicos com nossos recursos... E este foi o relatório, obrigado, Senhor!");
                     break;
                 case 3: 
+                // Sair do jogo
                     run = false;
                     break;
                 default:
+                // Tratamento de erro
                     System.out.println("Escolha inválida");
                     break;
             }
@@ -142,7 +146,7 @@ public class App {
     public static void render(String[][] map){
         int m = map.length;
 
-        
+        // Print do mapa
         System.out.println("   1  2  3  4  5  6  7  8");
         for (int x=0; x<m; x++){
             System.out.print((x+1) + " ");
@@ -160,42 +164,47 @@ public class App {
 // -----------------------------------------------------------
     // Função da gameplay do jogador
     public static void play(String[][] mainMap, int shots, int units) {
+        // Definir mapa que irá aparecer para o jogador, com os alvos escondidos
         String[][] playerMap = new String[8][8];
         Scanner input = new Scanner(System.in); 
         int x,y;
         boolean play = true;
-        do {
+        do { // Mostrar mapa do jogador 
             render(playerMap);
             System.out.printf("Disparos remanescentes: %d \n", shots);
             System.out.printf("Alvos remanescentes: %d \n", units);
+            // Escolha do jogador aonde disparar
             System.out.print("Selecione a coordenada X: ");
             x = input.nextInt()-1;
             System.out.print("Selecione a coordenada Y: ");
             y = input.nextInt()-1;
+            // Tratamento de erro para posições que excedam o limite do mapa, sem considerar como munição gasta
             if (y>=8||x>=8){
                 System.out.println("Posição inexistente");
                 continue;
-            }
+            } // Se ouver navio, denote-o no mapa com a letra "A", retire navios remanescentes e 1 unidade de munições
             if (" N".equals(mainMap[x][y])){
                 playerMap[x][y] = " A";
                 shots--;
                 units--;
-            } else if(" X".equals(mainMap[x][y])) {
+            // Se no mapa do jogador já tiver sido disparado, apenas pule a ação sem desconsiderar nada
+            } else if(" X".equals(mainMap[x][y]) || " A".equals(mainMap[x][y])) {
                 continue;
+            // Se acertar no mar, marque com um "X" no mapa e retire 1 munição
             } else {
                 playerMap[x][y] = " X";
                 shots--;
             }
-            if (shots == 0){
+            if (shots == 0){ // Se acabarem munições e ainda houverem tropas, então será derrota
                 System.out.println("-----------------------");
                 System.out.println("       GAME OVER       ");
                 System.out.println("-----------------------");
-                play=false;
-            } else if (units == 0){
+                play=false; // Fim de jogo 
+            } else if (units == 0){ // Se destruir todas as tropas, então será vitória
                 System.out.println("-----------------------");
                 System.out.println("       VICTORY!!       ");
                 System.out.println("-----------------------");
-                play=false;
+                play=false; // Fim de jogo
             }
         } while (play);
     }
